@@ -26,4 +26,5 @@ function answer(question) {
   if (q.includes('stock')||q.includes('supply')||q.includes('inventory')) return {answer:'Items below minimum stock: '+supplies.filter(s=>s.current_stock<s.min_stock).map(s=>s.item_name).join(', ')+'.',sql:"SELECT item_name, current_stock, min_stock, unit FROM supplies WHERE current_stock < min_stock",rows:supplies};
   return {answer:"I can't answer that from the Hospilot schema. The available data covers beds, admissions, staff rosters, and supplies; it does not include the requested metric.",sql:null,rows:[]};
 }
-module.exports = (req,res) => { if(req.method!=='POST') return res.status(405).json({error:'Method not allowed'}); if(!req.body?.question?.trim()) return res.status(400).json({error:'question is required'}); return res.status(200).json(answer(req.body.question)); };
+function reply(res, status, body) { const raw=JSON.stringify(body); res.statusCode=status; res.setHeader('content-type','application/json'); res.setHeader('content-length',Buffer.byteLength(raw)); res.end(raw); }
+module.exports = (req,res) => { if(req.method!=='POST') return reply(res,405,{error:'Method not allowed'}); if(!req.body?.question?.trim()) return reply(res,400,{error:'question is required'}); return reply(res,200,answer(req.body.question)); };
