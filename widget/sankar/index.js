@@ -4,9 +4,14 @@ const ask = require('./api/ask');
 const createSession = require('./api/sessions');
 const pollSession = require('./api/sessions/[sessionId]');
 
-module.exports = function handler(req, res) {
-  if (req.url === '/api/ask') return ask(req, res);
-  if (req.url === '/api/sessions') return createSession(req, res);
+async function parseBody(req) {
+  if (req.body && typeof req.body === 'object') return;
+  let raw=''; for await (const chunk of req) raw += chunk;
+  try { req.body=JSON.parse(raw||'{}'); } catch { req.body={}; }
+}
+module.exports = async function handler(req, res) {
+  if (req.url === '/api/ask') { await parseBody(req); return ask(req, res); }
+  if (req.url === '/api/sessions') { await parseBody(req); return createSession(req, res); }
   const match = req.url.match(/^\/api\/sessions\/([^/?]+)$/);
   if (match) { req.query = {sessionId: match[1]}; return pollSession(req, res); }
   if (req.url === '/' || req.url === '/index.html') {
