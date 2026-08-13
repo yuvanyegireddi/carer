@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarePlus Hospital — HIS</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f5f9; color: #1e293b; display: flex; height: 100vh; overflow: hidden; }
+
+    /* ── Sidebar ── */
+    aside {
+      width: 220px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0;
+      display: flex; flex-direction: column;
+    }
+    .sidebar-brand {
+      padding: 18px 20px; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 15px; flex-shrink: 0;
+    }
+    .brand-name { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .brand-sub  { font-size: 10px; color: #94a3b8; }
+
+    nav { padding: 12px 10px; flex: 1; }
+    .nav-item {
+      padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; color: #64748b;
+      transition: background 0.15s, color 0.15s; margin-bottom: 2px;
+    }
+    .nav-item:hover  { background: #f8fafc; color: #1e293b; }
+    .nav-item.active { background: #eff6ff; color: #3b82f6; font-weight: 500; }
+    .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+    .sidebar-footer { padding: 16px; border-top: 1px solid #e2e8f0; }
+    .user-row { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+      width: 34px; height: 34px; border-radius: 50%; background: #eff6ff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: #3b82f6; flex-shrink: 0;
+    }
+    .user-name { font-size: 13px; font-weight: 500; color: #0f172a; }
+    .user-role { font-size: 11px; color: #94a3b8; }
+
+    /* ── Main ── */
+    main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+    .topbar {
+      background: #fff; border-bottom: 1px solid #e2e8f0;
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .page-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+    .page-sub   { font-size: 13px; color: #94a3b8; margin-top: 1px; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .search-bar {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid #e2e8f0;
+      background: #f8fafc; color: #1e293b; font-size: 13px; width: 260px; outline: none;
+    }
+    .icon-action {
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid #e2e8f0;
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #64748b; font-size: 16px; transition: background 0.15s;
+    }
+    .icon-action:hover { background: #f8fafc; }
+
+    .content { padding: 28px; flex: 1; }
+
+    /* ── Stats row ── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;
+    }
+    .stat-label  { font-size: 12px; color: #94a3b8; font-weight: 500; margin-bottom: 8px; }
+    .stat-value  { font-size: 26px; font-weight: 700; color: #0f172a; }
+    .stat-delta  { font-size: 12px; margin-top: 4px; }
+    .delta-up   { color: #22c55e; }
+    .delta-down { color: #ef4444; }
+
+    /* ── Content grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px;
+    }
+    .card-title { font-size: 14px; font-weight: 600; color: #0f172a; margin-bottom: 16px; }
+    .card-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+    }
+    .card-row:last-child { border-bottom: none; }
+    .card-label { color: #64748b; }
+    .card-val   { font-weight: 600; color: #0f172a; }
+
+    /* OT table */
+    .ot-row { display: grid; grid-template-columns: 80px 1fr 100px 100px; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+    .ot-row:last-child { border-bottom: none; }
+    .ot-room { font-weight: 600; color: #0f172a; }
+    .ot-case { color: #64748b; }
+    .ot-status { padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center; }
+    .ot-active  { background: #dcfce7; color: #16a34a; }
+    .ot-waiting { background: #fef9c3; color: #ca8a04; }
+    .ot-done    { background: #f1f5f9; color: #64748b; }
+
+    .badge-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 50%;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge-red  { background: #fee2e2; color: #ef4444; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+    .badge-blue { background: #dbeafe; color: #3b82f6; }
+
+    /* ── Responsive ─────────────────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .search-bar { width: 200px; }
+      .content { padding: 20px; }
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; height: auto; min-height: 100vh; overflow-y: auto; }
+      aside {
+        width: 100%; flex-direction: row; align-items: center; flex-wrap: wrap;
+        border-right: none; border-bottom: 1px solid #e2e8f0;
+      }
+      .sidebar-brand { order: 1; border-bottom: none; }
+      .sidebar-footer { order: 2; margin-left: auto; border-top: none; }
+      nav { order: 3; flex: 1 1 100%; display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; }
+      .nav-item { margin-bottom: 0; white-space: nowrap; }
+      main { overflow-y: visible; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .topbar { padding: 14px 16px; }
+      .content { padding: 16px; }
+    }
+
+    @media (max-width: 560px) {
+      .stats-row { grid-template-columns: 1fr; gap: 12px; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 10px; }
+      .topbar-actions { width: 100%; }
+      .search-bar { flex: 1; width: auto; }
+      .stat-card { padding: 16px; }
+      .stat-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside>
+    <div class="sidebar-brand">
+      <div class="brand-icon">+</div>
+      <div>
+        <div class="brand-name">CarePlus</div>
+        <div class="brand-sub">Hospital HIS</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-item active"><span class="nav-icon">📊</span> Dashboard</div>
+      <div class="nav-item"><span class="nav-icon">🏥</span> IPD</div>
+      <div class="nav-item"><span class="nav-icon">🩺</span> OPD</div>
+      <div class="nav-item"><span class="nav-icon">🚨</span> ER</div>
+      <div class="nav-item"><span class="nav-icon">🛏</span> Bed Management</div>
+      <div class="nav-item"><span class="nav-icon">🔬</span> Lab</div>
+      <div class="nav-item"><span class="nav-icon">💊</span> Pharmacy</div>
+      <div class="nav-item"><span class="nav-icon">💰</span> Billing</div>
+      <div class="nav-item"><span class="nav-icon">📁</span> Reports</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-avatar">N</div>
+        <div>
+          <div class="user-name">Dr. Neha Sharma</div>
+          <div class="user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Overview of hospital operations</div>
+      </div>
+      <div class="topbar-actions">
+        <input class="search-bar" placeholder="Search patients, menus, transactions…">
+        <div class="icon-action">🔔</div>
+        <div class="icon-action">❓</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Today's Admissions</div>
+          <div class="stat-value">76</div>
+          <div class="stat-delta delta-up">↑ 12% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Occupancy</div>
+          <div class="stat-value">82%</div>
+          <div class="stat-delta delta-up">↑ 5% vs yesterday</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Beds</div>
+          <div class="stat-value">350</div>
+          <div class="stat-delta" style="color:#94a3b8">287 Occupied · 48 Vacant · 15 Blocked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">ER Wait (avg)</div>
+          <div class="stat-value">34m</div>
+          <div class="stat-delta delta-down">↑ 8m vs yesterday</div>
+        </div>
+      </div>
+
+      <!-- Content grid -->
+      <div class="grid-2">
+        <!-- Bed Overview -->
+        <div class="card">
+          <div class="card-title">Bed Overview by Unit</div>
+          <div class="card-row"><span class="card-label">ICU</span><span class="card-val">18 / 24 <span class="badge-count badge-red">6</span></span></div>
+          <div class="card-row"><span class="card-label">General Ward</span><span class="card-val">142 / 180 <span class="badge-count badge-green">38</span></span></div>
+          <div class="card-row"><span class="card-label">Private</span><span class="card-val">68 / 80 <span class="badge-count badge-blue">12</span></span></div>
+          <div class="card-row"><span class="card-label">Emergency</span><span class="card-val">24 / 30 <span class="badge-count badge-red">6</span></span></div>
+          <div class="card-row"><span class="card-label">Paediatric</span><span class="card-val">35 / 36 <span class="badge-count badge-red">1</span></span></div>
+        </div>
+
+        <!-- OT Overview -->
+        <div class="card">
+          <div class="card-title">OT Overview — Today</div>
+          <div class="ot-row" style="color:#94a3b8;font-size:11px;font-weight:600;padding-bottom:6px;">
+            <span>ROOM</span><span>CASE</span><span>STATUS</span><span>TIME</span>
+          </div>
+          <div class="ot-row">
+            <span class="ot-room">OT 1</span>
+            <span class="ot-case">Appendectomy — Dr. Arjun</span>
+            <span class="ot-status ot-active">In Progress</span>
+            <span style="color:#64748b">2:00 PM</span>
+          </div>
+          <div class="ot-row">
+            <span class="ot-room">OT 2</span>
+            <span class="ot-case">Knee Replacement — Dr. Meera</span>
+            <span class="ot-status ot-waiting">Prep</span>
+            <span style="color:#64748b">3:30 PM</span>
+          </div>
+          <div class="ot-row">
+            <span class="ot-room">OT 3</span>
+            <span class="ot-case">Cataract — Dr. Priya</span>
+            <span class="ot-status ot-done">Completed</span>
+            <span style="color:#64748b">12:00 PM</span>
+          </div>
+          <div class="ot-row">
+            <span class="ot-room">OT 4</span>
+            <span class="ot-case">Cholecystectomy — Dr. Rahul</span>
+            <span class="ot-status ot-waiting">Scheduled</span>
+            <span style="color:#64748b">5:00 PM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!--
+    ═══════════════════════════════════════════════════════════
+    YOUR WIDGET GOES HERE.
+
+    This is the mock HIS dashboard your widget is being embedded into --
+    pretend this is a real hospital's own internal software. Don't copy
+    this file in place; copy it into your own folder under widget/ and
+    wire your widget into your copy (add your <script> tag / elements
+    below this comment).
+    ═══════════════════════════════════════════════════════════
+  -->
+
+</body>
+<style>
+  #hs-widget { position: fixed; right: 22px; bottom: 22px; width: min(390px, calc(100vw - 32px)); z-index: 20; }
+  #hs-widget .hs-toggle { border: 0; border-radius: 999px; background: #2563eb; color: white; padding: 13px 18px; box-shadow: 0 8px 24px #1e3a8a44; cursor: pointer; font-weight: 700; }
+  #hs-widget .hs-panel { display: none; margin-bottom: 12px; background: white; border: 1px solid #dbe3ef; border-radius: 16px; box-shadow: 0 16px 40px #0f172a30; overflow: hidden; }
+  #hs-widget.open .hs-panel { display: block; }
+  .hs-head { background: linear-gradient(135deg,#1d4ed8,#2563eb); color: white; padding: 16px 18px; }
+  .hs-head strong { display:block; font-size: 15px; } .hs-head small { opacity:.8; }
+  .hs-body { padding: 16px; } .hs-label { display:block; color:#334155; font-size:12px; font-weight:700; margin-bottom:7px; }
+  .hs-body textarea { width:100%; min-height:76px; resize:vertical; border:1px solid #cbd5e1; border-radius:10px; padding:11px; font:inherit; font-size:13px; outline:none; transition:.15s; }
+  .hs-body textarea:focus { border-color:#2563eb; box-shadow:0 0 0 3px #2563eb1c; }
+  .hs-suggestions { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; } .hs-suggestion { border:1px solid #dbe3ef; background:#f8fafc; color:#475569; border-radius:999px; padding:6px 9px; font-size:11px; cursor:pointer; }
+  .hs-suggestion:hover { background:#eff6ff; border-color:#93c5fd; color:#1d4ed8; }
+  .hs-actions { display:flex; gap:8px; align-items:center; } .hs-submit,.hs-view { border:0; border-radius:9px; padding:10px 13px; margin-top:11px; cursor:pointer; font-weight:700; }
+  .hs-submit { background:#2563eb; color:white; box-shadow:0 3px 8px #2563eb33; } .hs-submit:disabled { opacity:.6; cursor:wait; } .hs-view { background:#dcfce7; color:#166534; display:none; }
+  .hs-status { color:#64748b; font-size:12px; margin-top:11px; min-height:18px; } .hs-error { color:#b91c1c; } .hs-success { color:#15803d; font-weight:600; }
+  .hs-note { color:#94a3b8; font-size:10px; margin-top:8px; } .hs-frame { display:none; width:100%; height:420px; border:0; border-top:1px solid #e2e8f0; }
+  .hs-tabs { display:flex; gap:5px; margin:0 16px; border-bottom:1px solid #e2e8f0; } .hs-tab { border:0; background:transparent; padding:10px 6px; color:#64748b; cursor:pointer; font-size:12px; font-weight:700; } .hs-tab.active { color:#2563eb; border-bottom:2px solid #2563eb; }
+  .hs-mode { display:none; } .hs-mode.active { display:block; } .hs-ask { width:100%; border:1px solid #cbd5e1; border-radius:10px; padding:11px; font:inherit; font-size:13px; min-height:70px; resize:vertical; outline:none; } .hs-ask:focus { border-color:#2563eb; }
+  .hs-result { margin-top:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:11px; font-size:12px; color:#334155; display:none; } .hs-result strong { color:#0f172a; } .hs-result pre { overflow:auto; white-space:pre-wrap; margin:8px 0 0; color:#64748b; font-size:10px; }
+</style>
+<div id="hs-widget">
+  <div class="hs-panel">
+    <div class="hs-head"><strong>Ask Hospilot <span style="float:right;font-size:11px;opacity:.75">● SANDBOX</span></strong><small>AI-assisted hospital operations planning</small></div>
+    <div class="hs-tabs"><button class="hs-tab active" data-mode="plan">Create a plan</button><button class="hs-tab" data-mode="ask">Ask hospital data</button></div>
+    <div class="hs-body">
+      <div class="hs-mode active" id="hs-mode-plan">
+      <label class="hs-label" for="hs-goal">What should Hospilot plan?</label>
+      <textarea id="hs-goal" placeholder="e.g. Check ICU bed capacity for tonight"></textarea>
+      <div class="hs-suggestions"><button class="hs-suggestion">Check ICU bed capacity tonight</button><button class="hs-suggestion">Find staffing gaps for tonight</button></div>
+      <div class="hs-actions"><button class="hs-submit" id="hs-submit">Create plan <span aria-hidden="true">→</span></button><button class="hs-view" id="hs-view">View plan</button></div>
+      <div class="hs-status" id="hs-status"></div>
+      <div class="hs-note">Your goal is sent securely through the local integration backend.</div>
+      </div>
+      <div class="hs-mode" id="hs-mode-ask"><label class="hs-label" for="hs-question">Ask a question about hospital operations</label><textarea class="hs-ask" id="hs-question" placeholder="How many ICU beds are free right now?"></textarea><button class="hs-submit" id="hs-ask-button">Get grounded answer →</button><div class="hs-result" id="hs-result"></div><div class="hs-note">Answers show the SQL and rows used, so results are auditable.</div></div>
+    </div>
+    <iframe class="hs-frame" id="hs-frame" title="Hospilot plan"></iframe>
+  </div>
+  <button class="hs-toggle" aria-expanded="false">✦ Ask Hospilot</button>
+</div>
+<script>
+(() => {
+  const root = document.querySelector('#hs-widget'), goal = document.querySelector('#hs-goal');
+  const status = document.querySelector('#hs-status'), submit = document.querySelector('#hs-submit'), view = document.querySelector('#hs-view'), frame = document.querySelector('#hs-frame');
+  document.querySelectorAll('.hs-tab').forEach(tab => tab.onclick=()=>{ document.querySelectorAll('.hs-tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.hs-mode').forEach(m=>m.classList.remove('active')); tab.classList.add('active'); document.querySelector('#hs-mode-'+tab.dataset.mode).classList.add('active'); });
+  document.querySelector('#hs-ask-button').onclick=async()=>{const q=document.querySelector('#hs-question').value.trim(), box=document.querySelector('#hs-result'), button=document.querySelector('#hs-ask-button'); if(!q){box.style.display='block';box.innerHTML='<span class="hs-error">Ask a question first.</span>';return;} button.disabled=true;box.style.display='block';box.textContent='Querying grounded hospital data…';try{const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');box.innerHTML='<strong>'+d.answer.replace(/</g,'&lt;')+'</strong>'+(d.sql?'<pre>SQL: '+d.sql.replace(/</g,'&lt;')+'\n\nRows: '+JSON.stringify(d.rows,null,2).replace(/</g,'&lt;')+'</pre>':'');}catch(e){box.innerHTML='<span class="hs-error">'+e.message+'</span>';}finally{button.disabled=false;}};
+  let plan = null;
+  root.querySelector('.hs-toggle').onclick = () => { const open = root.classList.toggle('open'); root.querySelector('.hs-toggle').setAttribute('aria-expanded', open); };
+  const setStatus = (s, error=false, success=false) => { status.textContent = s; status.className = 'hs-status' + (error ? ' hs-error' : '') + (success ? ' hs-success' : ''); };
+  document.querySelectorAll('.hs-suggestion').forEach(button => button.onclick = () => { goal.value = button.textContent; goal.focus(); });
+  submit.onclick = async () => {
+    const text = goal.value.trim(); if (!text) return setStatus('Describe a goal first.', true);
+    submit.disabled = true; view.style.display = 'none'; frame.style.display = 'none'; setStatus('Submitting and planning…');
+    try {
+      const created = await fetch('/api/sessions', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({goal:text})}).then(async r => { if(!r.ok) throw new Error((await r.json()).error || 'Request failed'); return r.json(); });
+      for (let i=0; i<20; i++) {
+        await new Promise(r => setTimeout(r, 2000)); setStatus(`Planning… (${(i+1)*2}s)`);
+        const current = await fetch('/api/sessions/' + encodeURIComponent(created.session_id)).then(r => r.json());
+        if (current.pipeline && (Array.isArray(current.pipeline) ? current.pipeline.length : Object.keys(current.pipeline).length)) { plan = current; view.style.display = 'inline-block'; setStatus('Plan ready — review it before execution.', false, true); break; }
+        if (current.status === 'failed') throw new Error('Hospilot could not create the plan.');
+      }
+      if (!plan) setStatus('Still planning. Try View plan again in a moment.');
+    } catch(e) { setStatus(e.message, true); } finally { submit.disabled = false; }
+  };
+  view.onclick = () => { if (!plan) return; frame.src = 'https://hospilot.carer.ai'; frame.onload = () => frame.contentWindow.postMessage({type:'widget_init', token:plan.token, sessionId:plan.session_id}, '*'); frame.style.display='block'; };
+})();
+</script>
+</html>
